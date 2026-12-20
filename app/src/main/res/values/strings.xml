@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">NASDAQ P&amp;F</string>
+    <string name="widget_name">NASDAQ P&amp;F Chart</string>
+    <string name="widget_description">Point and figure chart of the NASDAQ Composite with a three-box reversal.</string>
+    <string name="widget_chart_description">NASDAQ Composite three-box point and figure chart</string>
+    <string name="refresh">Refresh chart</string>
+    <string name="nasdaq_composite">NASDAQ COMPOSITE</string>
+    <string name="point_and_figure">Point &amp; Figure</string>
+    <string name="three_box_reversal">3-BOX REVERSAL</string>
+    <string name="loading_status">Fetching the latest NASDAQ data…</string>
+    <string name="loading_chart">Loading chart…</string>
+    <string name="could_not_load_chart">Could not load the chart.</string>
+    <string name="check_connection">Check your internet connection and tap refresh.</string>
+    <string name="chart_legend">X = rising  ·  O = falling  ·  high/low method</string>
+</resources>

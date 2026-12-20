@@ -1,0 +1,65 @@
+name: Build and publish APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore generated files
+        run: |
+          set -euo pipefail
+          if [ -f .github/source.b64.01 ]; then
+            cat .github/source.b64.* | base64 -d | tar -xJf - -C .
+            rm .github/source.b64.*
+          fi
+          if [ ! -f app/src/main/res/drawable-nodpi/widget_picker_preview.png ]; then
+            cat .github/preview.b64.* | base64 -d > app/src/main/res/drawable-nodpi/widget_picker_preview.png
+            rm .github/preview.b64.*
+          fi
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.9 --no-daemon
+          fi
+          chmod +x gradlew
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git update-index --chmod=+x gradlew
+          if ! git diff --cached --quiet; then
+            git commit -m "Import project source"
+            git push
+          fi
+
+      - name: Test and build debug APK
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/debug/app-debug.apk nasdaq-pnf-widget-debug.apk
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 nasdaq-pnf-widget-debug.apk --clobber
+          else
+            gh release create v1.0.0 nasdaq-pnf-widget-debug.apk --target "$(git rev-parse HEAD)" --title "NASDAQ P&F Widget v1.0.0" --notes "Debug APK for the NASDAQ P&F home-screen widget. Download the APK below and open it on your Android phone to install. This build is not verified on a real device or launcher yet."
+          fi
